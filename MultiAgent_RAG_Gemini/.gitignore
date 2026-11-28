@@ -1,0 +1,12 @@
+.vscode/
+.env
+.venv/
+chroma_store/
+memory_store/
+__pycache__/
+*.pyc
+node_modules/
+samples/*
+!samples/.gitkeep
+docs/*
+.understand-anything/

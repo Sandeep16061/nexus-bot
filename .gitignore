@@ -1,0 +1,45 @@
+# Environments & Virtual Envs
+.env
+*.env
+*.env.local
+.venv/
+venv/
+env/
+vinv/
+
+# Python cache & build
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local databases & Vector Stores
+chroma_store/
+memory_store/*.db
+*.db
+*.sqlite
+*.sqlite3
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temporary uploads & output
+amrag_upload_*
+tmp/
+temp/
+node_modules/

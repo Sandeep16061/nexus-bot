@@ -1,0 +1,295 @@
+@startuml NexusBox_System_Architecture
+!theme materia-outline
+skinparam backgroundColor #0B0F19
+skinparam defaultFontName "Helvetica", "Arial", sans-serif
+skinparam defaultFontColor #F1F5F9
+skinparam roundCorner 14
+skinparam shadowing true
+
+skinparam component {
+  BackgroundColor #131B2E
+  BorderColor #6366F1
+  FontColor #FFFFFF
+  ArrowColor #38BDF8
+}
+skinparam node {
+  BackgroundColor #0F172A
+  BorderColor #818CF8
+  FontColor #A5B4FC
+}
+skinparam database {
+  BackgroundColor #1E1B4B
+  BorderColor #A855F7
+  FontColor #F3E8FF
+}
+skinparam interface {
+  BackgroundColor #06B6D4
+  BorderColor #38BDF8
+  FontColor #FFFFFF
+}
+
+title <size:24><b>NEXUS BOT / NEXUS BOX</b></size>\n<size:14>Autonomous Multimodal Intelligence & Deep Agent Grid - System Architecture</size>
+
+package "Presentation Layer (Streamlit UI)" {
+  [Glossy Dark Viewport\n(Full-Cover Edge-to-Edge)] as UI_View
+  [Anchored Taskbar\n(SVG Vector Brand Logo)] as UI_Taskbar
+  [Multimodal Workspace\n(PDF, Image, Audio, Video)] as UI_Upload
+  [Interactive Chat & Memory Expander] as UI_Chat
+  [Deep Research Portal\n(arXiv + Web App Generator)] as UI_Avenger
+}
+
+package "Multi-Agent Orchestrator (LangGraph StateGraph)" {
+  [Query Analyzer & Router] as Agent_Router
+  [Hybrid Retriever\n(Top-K Chunks)] as Agent_Retriever
+  [Cross-Encoder Reranker\n(ms-marco-MiniLM-L-6-v2)] as Agent_Reranker
+  [Sufficiency Judge\n(Quality & Relevance Threshold)] as Agent_Judge
+  [Web Search Fallback Agent\n(Tavily API)] as Agent_WebSearch
+  [Grounded Synthesis Engine\n(Provenance Citations)] as Agent_Synthesis
+  [Self-Reflection & Feedback Node] as Agent_Reflection
+}
+
+package "Deep Research Subsystem (Agentic Avenger)" {
+  [arXiv Literature Harvester\n(10 Peer-Reviewed Papers)] as Deep_Arxiv
+  [Scientific Evidence Synthesizer] as Deep_Synthesizer
+  [Publication PDF Compiler\n(ReportLab Engine)] as Deep_PDF
+  [Full-Stack Web App Generator\n(HTML5, CSS3, JS, backend.json)] as Deep_Web
+}
+
+package "Multimodal Ingestion Pipeline" {
+  [Document Parser (PyMuPDF / fitz)] as Ingest_PDF
+  [Whisper Transcription (Groq whisper-large-v3)] as Ingest_Audio
+  [Visual Extractor (PIL / PyTorch)] as Ingest_Vision
+  [Recursive Character Splitter\n(Chunk: 1000, Overlap: 150)] as Ingest_Chunker
+  [Embedding Generator\n(sentence-transformers/all-MiniLM-L6-v2)] as Ingest_Embed
+}
+
+database "Persistence & Memory Tier" {
+  database "ChromaDB Vector Store\n(Knowledge Base Embeddings)" as DB_Chroma
+  database "SQLite Fallback Store\n(Metadata & Chunks)" as DB_SQLite
+  database "Tiered Conversation Memory\n(Episodic, Semantic, Procedural, Reflection)" as DB_Memory
+}
+
+cloud "External AI Services & APIs" {
+  [Groq LLM Endpoint\n(OpenAI-Compatible: gpt-oss-120b)] as API_Groq
+  [Groq Whisper API\n(whisper-large-v3)] as API_Whisper
+  [Tavily Search API\n(Live Web Intelligence)] as API_Tavily
+  [arXiv API\n(Open Access Research Papers)] as API_Arxiv
+}
+
+' Data & Control Flow
+UI_Upload --> Ingest_PDF : Upload Document
+UI_Upload --> Ingest_Audio : Upload Audio/Video
+Ingest_Audio --> API_Whisper : Transcribe
+Ingest_PDF --> Ingest_Chunker : Raw Text & Layout
+Ingest_Chunker --> Ingest_Embed : Normalized Chunks
+Ingest_Embed --> DB_Chroma : Store Vector Embeddings
+Ingest_Embed --> DB_SQLite : Sync Metadata Fallback
+
+UI_Chat --> Agent_Router : User Prompt + Thread ID
+Agent_Router --> DB_Memory : Fetch Context & History
+Agent_Router --> Agent_Retriever : Route Query
+Agent_Retriever --> DB_Chroma : Query Vector Index
+DB_Chroma --> Agent_Reranker : Top-K Raw Chunks
+Agent_Reranker --> Agent_Judge : Reranked High-Confidence Chunks
+
+Agent_Judge --> Agent_Synthesis : Sufficient (> High Threshold)
+Agent_Judge --> Agent_WebSearch : Insufficient (< Low Threshold)
+Agent_WebSearch --> API_Tavily : Fetch Live Web Context
+API_Tavily --> Agent_Synthesis : Web Context Injection
+
+Agent_Synthesis --> API_Groq : Prompt + Citations + Memory
+API_Groq --> Agent_Synthesis : Synthesized Answer
+Agent_Synthesis --> Agent_Reflection : Assess Quality
+Agent_Synthesis --> DB_Memory : Persist Episodic & Semantic Turns
+Agent_Synthesis --> UI_Chat : Render Answer with Provenance
+
+UI_Avenger --> Deep_Arxiv : Trigger Deep Research
+Deep_Arxiv --> API_Arxiv : Fetch 10 Papers
+Deep_Arxiv --> Deep_Synthesizer : Paper Texts + Abstracts
+Deep_Synthesizer --> API_Tavily : Fetch 5 Web Sources
+Deep_Synthesizer --> API_Groq : Multi-Agent Synthesis
+Deep_Synthesizer --> Deep_PDF : Generate Publication PDF
+Deep_Synthesizer --> Deep_Web : Scaffold Full-Stack Application
+Deep_PDF --> UI_Avenger : Deliverable PDF
+Deep_Web --> UI_Avenger : Deliverable App (Desktop)
+
+@enduml
+
+@startuml NexusBox_Sequence_Diagram
+!theme materia-outline
+skinparam backgroundColor #0B0F19
+skinparam defaultFontName "Helvetica", "Arial", sans-serif
+skinparam defaultFontColor #F1F5F9
+skinparam roundCorner 10
+
+skinparam sequence {
+  ArrowColor #38BDF8
+  ActorBorderColor #6366F1
+  LifeLineBorderColor #818CF8
+  LifeLineBackgroundColor #131B2E
+  ParticipantBorderColor #6366F1
+  ParticipantBackgroundColor #1E1B4B
+  ParticipantFontColor #FFFFFF
+  BoxBorderColor #38BDF8
+  BoxBackgroundColor #0F172A
+}
+
+title <size:20><b>NEXUS BOT - USER QUERY & MULTI-AGENT EXECUTION FLOW</b></size>
+
+actor "User" as User
+participant "Streamlit Frontend\n(Nexus UI)" as UI
+participant "LangGraph Orchestrator" as Agent
+participant "Conversation Memory\n(SQLite Tiered)" as Memory
+participant "Vector Engine\n(ChromaDB)" as Chroma
+participant "Cross-Encoder Reranker\n(ms-marco-MiniLM)" as Reranker
+participant "Groq API\n(gpt-oss-120b)" as Groq
+participant "Tavily Search API\n(Web Fallback)" as Tavily
+
+User -> UI: Submit prompt in thread
+activate UI
+UI -> Agent: run_agent(prompt, thread_id)
+activate Agent
+
+Agent -> Memory: context_for(thread_id, prompt)
+activate Memory
+Memory --> Agent: Short-term + Semantic + Episodic history
+deactivate Memory
+
+Agent -> Chroma: query_vectors(prompt, top_k=8)
+activate Chroma
+Chroma --> Agent: Candidate text chunks
+deactivate Chroma
+
+Agent -> Reranker: rerank(prompt, candidates)
+activate Reranker
+Reranker --> Agent: Scored Chunks (relevance scores)
+deactivate Reranker
+
+alt Chunks Sufficient (Score >= 0.70)
+    Agent -> Groq: Generate grounded answer (Context + Memory)
+    activate Groq
+    Groq --> Agent: Answer + Document Citations
+    deactivate Groq
+else Chunks Insufficient (Score < 0.70)
+    Agent -> Tavily: Search web fallback (top 5 results)
+    activate Tavily
+    Tavily --> Agent: Live web intelligence
+    deactivate Tavily
+    Agent -> Groq: Generate hybrid answer (KB + Web + Provenance)
+    activate Groq
+    Groq --> Agent: Answer with [Web] & [Doc] Provenance
+    deactivate Groq
+end
+
+Agent -> Memory: record_turn(user_msg, assistant_msg, sources)
+activate Memory
+Memory -> Memory: Update episodic & procedural reflections
+Memory --> Agent: Turn saved
+deactivate Memory
+
+Agent --> UI: Stream structured response & source badges
+deactivate Agent
+UI --> User: Render message + Provenance + Minimized memory
+deactivate UI
+
+@enduml
+
+@startuml NexusBox_Class_Model
+!theme materia-outline
+skinparam backgroundColor #0B0F19
+skinparam defaultFontName "Helvetica", "Arial", sans-serif
+skinparam defaultFontColor #F1F5F9
+skinparam roundCorner 10
+
+skinparam class {
+  BackgroundColor #131B2E
+  BorderColor #6366F1
+  FontColor #FFFFFF
+  ArrowColor #38BDF8
+}
+
+title <size:20><b>NEXUS BOT - CORE CLASS & DATA DOMAIN MODEL</b></size>
+
+class VectorStore {
+  - str persist_dir
+  - str collection_name
+  - str engine
+  - SentenceTransformer model
+  + count() : int
+  + sources() : List[Dict]
+  + add_document(source, chunks, modality) : int
+  + query(text, top_k) : List[Chunk]
+  + reset() : void
+}
+
+class ConversationMemory {
+  - str user_id
+  - SQLiteConnection conn
+  + create_thread(title) : str
+  + threads() : List[Dict]
+  + messages(thread_id, limit) : List[Dict]
+  + add_message(thread_id, role, content, meta) : void
+  + context_for(thread_id, prompt) : str
+  + remember(kind, key, value) : void
+  + recall(kind, query) : List[Dict]
+}
+
+class AgentState {
+  + str thread_id
+  + str user_prompt
+  + List[Dict] messages
+  + List[Dict] retrieved_chunks
+  + List[Dict] reranked_chunks
+  + bool is_sufficient
+  + List[Dict] web_results
+  + str final_response
+  + List[str] citations
+}
+
+class CrossEncoderReranker {
+  - CrossEncoder model
+  - float high_threshold
+  - float low_threshold
+  + score(query, documents) : List[Tuple[float, Dict]]
+  + filter_relevant(scored_docs) : List[Dict]
+}
+
+class AvengerPipeline {
+  - str model_name
+  - float temperature
+  + execute(user_goal) : AvengerResult
+  + analyze_intent(prompt) : str
+  + plan_execution_steps(intent) : List[ExecutionStep]
+}
+
+class ExecutionStep {
+  + str title
+  + str status
+  + str details
+  + float duration_sec
+}
+
+class WebGenerator {
+  - Path output_dir
+  + generate(app_spec) : Path
+  + scaffold_html(spec) : str
+  + scaffold_css(theme) : str
+  + scaffold_js(state_engine) : str
+  + scaffold_db(initial_json) : str
+}
+
+class PDFGenerator {
+  - Path output_dir
+  + compile_report(title, sections, citations) : Path
+  + build_styles() : StyleSheet
+  + render_pdf() : bytes
+}
+
+VectorStore "1" <.. "1" AgentState : supplies chunks
+ConversationMemory "1" <.. "1" AgentState : provides history
+CrossEncoderReranker "1" <-- "1" AgentState : reranks
+AvengerPipeline "1" *-- "many" ExecutionStep : contains
+AvengerPipeline ..> WebGenerator : delegates web build
+AvengerPipeline ..> PDFGenerator : delegates paper synthesis
+
+@enduml
