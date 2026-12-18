@@ -5,6 +5,10 @@
 
 ---
 
+## Live Deployment
+
+- **Render:** https://nexus-bot-5a2s.onrender.com
+
 ## 🌟 What is Nexus Box?
 
 **Nexus Box** unites two agentic architectures into a single workspace:
